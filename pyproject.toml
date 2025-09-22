@@ -1,0 +1,7 @@
+[project]
+name = "stable_muscle_fibres"
+version = "0.1.0"
+description = "A solver for isometric contractions using a mass-enhanced model"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy", "scipy", "matplotlib"]
