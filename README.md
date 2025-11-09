@@ -1,2 +1,3 @@
-# stable-muscle-fibres
-Stability of Hill-type muscle fibres
+# Stability of Hill-type muscle fibres
+
+More documentation to come!
