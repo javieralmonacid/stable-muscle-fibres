@@ -1,3 +1,3 @@
-from . import main_solver
+from . import ode_solvers
 
-__all__ = ["main_solver"]
+__all__ = ["ode_solvers"]
