@@ -1,8 +1,38 @@
+"""Library of muscle force relationships
+
+Provides functions for computing the muscle's active and passive
+force-length relationships, as well as the force-velocity curve.
+This is a Python module based on Matlab codes available at:
+https://github.com/sfu-nml/force-relationships
+
+Author
+------
+Javier A. Almonacid (javiera [at] sfu.ca)
+Neuromuscular Mechanics Laboratory
+Date: November 2025
+"""
 import numpy as np
 from scipy.interpolate import PPoly
 
-def force_length_active(lm):
-    """Muscle's active FL relationship"""
+def force_length_active(lm: float | np.ndarray) -> float | np.ndarray:
+    """Muscle's active force-length relationship
+    
+    Parameters
+    ----------
+    lm : float or np.ndarray
+        Normalized muscle length (unitless).
+    
+    Returns
+    -------
+    float or np.ndarray
+        Normalized active (contractile element) force (unitless).
+
+    """
+    # This force curve is a cubic-spline-version of the Bezier curve
+    # used in:
+    # S. A. Ross and J. M. Wakeling, Muscle shortening velocity 
+    # depends on tissue inertia and level of activation during 
+    # submaximal contractions, Biology letters, 12 (2016), p. 20151041
     breaks = np.array([0.4, 0.6, 0.7, 0.9, 0.95, 1.0, 1.05, 1.1, 1.2, 1.4, 1.7], dtype=float)
     coefs1 = np.array([
         [16.259503978133203,   2.735529341631617,  0.0,                 0.0],
@@ -17,19 +47,35 @@ def force_length_active(lm):
         [0.073333594303432,  -0.018141962215050,  -0.018199598094728,   0.008619104928955],
         [0.011628331608429,   0.003858116075980,  -0.019627982708635,   0.006691059091635],
         [0.037734323928180,   0.010835115041038,  -0.016689336485231,   0.003012813845815]
-    ], dtype=float)
+        ], dtype=float)
     coefs = np.vstack([coefs1, coefs2]) 
     pp = PPoly(c=coefs.T, x=breaks)
 
-    lm = np.asarray(lm, dtype=float)
+    lm = np.asarray(lm, dtype=float) # Ensures proper treatment if lm is an array
     vals = pp(lm)
     out = np.zeros_like(vals, dtype=float)
     idx = (lm > 0.4) & (lm < 1.7)
     out[idx] = vals[idx]
     return out
 
-def force_length_passive(lm):
-    """Muscle's passive FL relationship"""
+def force_length_passive(lm: float | np.ndarray) -> float | np.ndarray:
+    """Muscle's passive force-length relationship
+
+    Parameters
+    ----------
+    lm : float or np.ndarray
+        Normalized muscle length (unitless).
+
+    Returns
+    -------
+    float or np.ndarray
+        Normalized passive (parallel elastic element) force (unitless).
+    """
+    # This force curve is a cubic-spline-version of the Bezier curve
+    # used in:
+    # S. A. Ross and J. M. Wakeling, Muscle shortening velocity 
+    # depends on tissue inertia and level of activation during 
+    # submaximal contractions, Biology letters, 12 (2016), p. 20151041
     breaks = np.array([0.7, 1.0, 1.12, 1.35, 1.47, 1.65], dtype=float)
     coefs = np.array([
         [ 0.637060830086836,  0.073923898304570,  0.000706083692037,  0.0],
@@ -55,8 +101,24 @@ def force_length_passive(lm):
 
     return out
 
-def force_velocity(vm):
-    """Muscle's FV relationship"""
+def force_velocity(vm: float | np.ndarray) -> float | np.ndarray:
+    """Muscle's force-velocity relationship
+
+    Parameters
+    ----------
+    vm : float or np.ndarray
+        Normalized muscle velocity (unitless).
+
+    Returns
+    -------
+    float or np.ndarray
+        Normalized force due to the velocity of muscle (unitless).
+    """
+    # This force curve is a cubic-spline-version of the Bezier curve
+    # used in:
+    # S. A. Ross and J. M. Wakeling, Muscle shortening velocity 
+    # depends on tissue inertia and level of activation during 
+    # submaximal contractions, Biology letters, 12 (2016), p. 20151041
     breaks = np.array([
         -1.0, -0.6, -0.4, -0.3, -0.15, -0.1, -0.05, 0.0, 0.007, 0.01,
         0.015, 0.02, 0.03, 0.04, 0.07, 0.12, 0.2, 0.3, 0.4, 0.6, 1.0
